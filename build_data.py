@@ -26,7 +26,7 @@ def fix_year(d, today):
 
 today = datetime.date.today()
 offers, log = [], []
-for path in sorted(glob.glob('brochures/*.pdf')):
+for path in sorted(glob.glob('*.pdf') + glob.glob('brochures/*.pdf')):
     store = detect(path)
     if store == 'Kaufland':
         rows = kaufland_parser.parse(path)
@@ -48,7 +48,7 @@ for path in sorted(glob.glob('brochures/*.pdf')):
         if k not in seen: seen.add(k); offers.append(r)
     log.append(f"{store}: {len(rows)} offers from {os.path.basename(path)}")
 
-os.makedirs('docs/data', exist_ok=True)
+
 json.dump({'updated': datetime.datetime.now().strftime('%d.%m.%Y %H:%M'), 'offers': offers},
-          open('docs/data/offers.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+          open('offers.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('\n'.join(log)); print('TOTAL', len(offers))
