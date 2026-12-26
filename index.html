@@ -3,8 +3,8 @@
 <meta name="theme-color" content="#e10915">
 <meta name="description" content="Сравни седмичните промоции на Kaufland, Lidl и Fantastico и намери най-изгодната кошница.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Промо кошница">
 <title>Промо кошница – Kaufland · Lidl · Fantastico</title>
@@ -115,7 +115,7 @@ $('tb').addEventListener('click',e=>{const n=e.target.dataset.n;if(n){addFav(n);
 ['q','cat','store','sort'].forEach(id=>$(id).addEventListener('input',renderAll));
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw 0;const s=new Set(d.map(o=>o.store));offers=offers.filter(o=>!s.has(o.store)).concat(d);all();alert('Заредени '+d.length+' оферти')}catch(_){alert('Невалиден JSON файл')}});
 async function load(){
- try{const r=await fetch('data/offers.json',{cache:'no-cache'});const d=await r.json();
+ try{const r=await fetch('offers.json',{cache:'no-cache'});const d=await r.json();
   const today=new Date().toISOString().slice(0,10);
   offers=(d.offers||[]).filter(o=>!o.valid_to||o.valid_to>=today);UPDATED=d.updated||'';
  }catch(e){$('meta').textContent='Неуспешно зареждане на данните – провери връзката.'}
