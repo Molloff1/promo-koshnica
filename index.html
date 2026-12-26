@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e10915">
+<meta name="description" content="Сравни седмичните промоции на Kaufland, Lidl и Fantastico и намери най-изгодната кошница.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Промо кошница">
+<title>Промо кошница – Kaufland · Lidl · Fantastico</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1b1d21;--mut:#667085;--acc:#e10915;--ok:#0a7d3e;--line:#e4e7ec}
+@media (prefers-color-scheme:dark){:root{--bg:#121316;--card:#1d1f24;--fg:#eceef2;--mut:#9aa1ad;--line:#2c3038;--ok:#4ade80}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--fg)}
+header{background:var(--acc);color:#fff;padding:14px 18px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13px;opacity:.9}
+main{max-width:1100px;margin:auto;padding:14px}.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button,.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+.tabs button.on{background:var(--fg);color:var(--bg)}.btn.p{background:var(--acc);color:#fff;border:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font-size:14px}
+input[type=search],#favIn{flex:1;min-width:180px}table{width:100%;table-layout:auto;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}.num{text-align:right;white-space:nowrap}.old{text-decoration:line-through;color:var(--mut);font-size:12px}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#0b63c5;color:#fff;margin-left:4px}.tag.s{background:#888}
+.disc{color:var(--acc);font-weight:700}.best{color:var(--ok);font-weight:700}.mut{color:var(--mut);font-size:13px}
+.st{font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;color:#fff}.st.Kaufland{background:#e10915}.st.Lidl{background:#0050aa}.st.Fantastico{background:#f28c00}
+.fav{border-top:1px solid var(--line);padding:10px 0}.fav:first-child{border-top:0}.fav table td:nth-child(1){width:90px}.fav table td:nth-child(3),.fav table td:nth-child(4){width:110px}.fav table td:nth-child(5){width:50px}.fav h3{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:18px}.add{border:0;background:var(--ok);color:#fff;border-radius:6px;padding:3px 9px;cursor:pointer}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.sum div{background:var(--bg);border-radius:10px;padding:10px}.sum b{font-size:20px;display:block}
+.hide{display:none}
+@media (max-width:520px){.fav tr{display:grid;grid-template-columns:1fr auto auto;column-gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.fav td{border:0;padding:2px 0;width:auto!important}.fav td:nth-child(1){grid-column:1/4}.fav td:nth-child(5){display:none}header h1{font-size:18px}}
+</style></head><body>
+<header><h1>Промо кошница</h1><p id="meta"></p></header>
+<main>
+<div class="tabs"><button data-t="fav" class="on" type="button">★ Моят списък</button><button data-t="all" type="button">Всички оферти</button><button data-t="data" type="button">Данни</button></div>
+
+<section id="t-fav">
+ <div class="card"><div class="row"><input id="favIn" placeholder="Добави любим продукт, напр. кашкавал, прясно мляко, бира, кафе…"><button class="btn p" id="favAdd" type="button">Добави</button></div>
+ <div class="row" style="margin-top:8px"><label><input type="checkbox" id="cK" checked> Имам Kaufland Card</label><label><input type="checkbox" id="cL" checked> Имам Lidl Plus</label></div>
+ <p class="mut">Търсенето е по ключова дума. За всеки продукт показваме най-изгодната оферта по цена за кг/л/бр. в заредените магазини.</p></div>
+ <div class="card" id="summary"></div>
+ <div class="card" id="favList"></div>
+</section>
+
+<section id="t-all" class="hide"><div class="card">
+ <div class="row"><input type="search" id="q" placeholder="Търси оферта…"><select id="cat"></select><select id="store"></select>
+ <select id="sort"><option value="unit">Цена за кг/л</option><option value="disc">Най-голяма отстъпка</option><option value="price">Цена</option></select></div>
+ <p class="mut" id="cnt"></p>
+ <div style="overflow-x:auto"><table><thead><tr><th>Магазин</th><th>Продукт</th><th>Категория</th><th class="num">Цена</th><th class="num">За кг/л/бр</th><th>Валидна</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<section id="t-data" class="hide"><div class="card">
+ <h3>Заредени данни</h3><div id="dsum"></div>
+ <p class="mut">Добави брошура на Lidl или Fantastico (JSON в същия формат като изхода на парсера) – данните се комбинират и сравняват автоматично.</p>
+ <input type="file" id="file" accept=".json">
+ <p class="mut">Легенда: <span class="tag">XTRA</span> / <span class="tag">Lidl Plus</span> цена само с карта/приложение · <span class="tag s">*</span> до изчерпване на количествата. Цените са в евро с ДДС, извлечени автоматично от PDF брошурата – проверявай при съмнение.</p>
+</div></section>
+</main>
+<script>
+let offers=[];let UPDATED='';
+const $=id=>document.getElementById(id);
+const eur=v=>v==null?'–':v.toFixed(2)+' €';
+const LS='promo_favs_v1';
+let favs=JSON.parse(localStorage.getItem(LS)||'null')||['прясно мляко','кашкавал','кисело мляко','яйца','олио','кафе','бира','домати'];
+const save=()=>localStorage.setItem(LS,JSON.stringify(favs));
+const norm=s=>s.toLowerCase().replace(/ё/g,'е');
+const discNum=o=>o.discount?parseInt(o.discount.replace(/\D/g,'')):0;
+function avail(){const k=$('cK').checked,l=$('cL').checked;return offers.filter(o=>!o.card_only||(o.store==='Kaufland'?k:o.store==='Lidl'?l:true))}
+function match(k){const p=norm(k).trim().replace(/\s+/g,' ');if(!p)return[];return avail().filter(o=>norm(o.name).includes(p)).map(o=>{const n=norm(o.name),i=n.indexOf(p),before=n.slice(0,i).trim().split(' ').pop();o._tier=/^(с|със|от|за|на|в|и|без)$/.test(before)?1:0;return o})}
+const rank=(a,b)=>((a._tier||0)-(b._tier||0))||((a.unit_price??1e9)-(b.unit_price??1e9))||(a.price_eur-b.price_eur);
+function badges(o){return (o.card_only?'<span class="tag">'+(o.store==='Lidl'?'Lidl Plus':'XTRA')+'</span>':'')+(o.while_stocks_last?'<span class="tag s">*</span>':'')}
+function fmtDate(d){return d?d.slice(8,10)+'.'+d.slice(5,7):''}
+function renderFav(){
+ const box=$('favList');box.innerHTML='';
+ if(!favs.length){box.innerHTML='<p class="mut">Списъкът е празен – добави продукти отгоре.</p>'}
+ const chosen=[];
+ favs.forEach((f,i)=>{
+  const m=match(f).sort(rank);const u0=m.length?m[0].unit_price_label:null;const d=document.createElement('div');d.className='fav';
+  let h='<h3><span>'+esc(f)+' <span class="mut">('+m.length+' оферти)</span></span><button class="x" type="button" data-i="'+i+'" aria-label="Премахни">×</button></h3>';
+  if(!m.length)h+='<p class="mut">Няма промоция тази седмица.</p>';
+  else{chosen.push(m[0]);h+='<table><tbody>'+m.slice(0,4).map((o,j)=>'<tr><td><span class="st '+o.store+'">'+o.store+'</span></td><td>'+(j===0?'<span class="best">★ </span>':'')+esc(o.name)+badges(o)+'</td><td class="num"><b>'+eur(o.price_eur)+'</b>'+(o.old_price_eur?'<div class="old">'+eur(o.old_price_eur)+'</div>':'')+'</td><td class="num '+(j===0?'best':'')+'">'+(o.unit_price!=null?o.unit_price.toFixed(2)+' '+o.unit_price_label:'–')+'</td><td class="disc">'+(o.discount||'')+'</td></tr>').join('')+'</tbody></table>'+(m.length>4?'<p class="mut">+ още '+(m.length-4)+' в „Всички оферти“</p>':'')}
+  d.innerHTML=h;box.appendChild(d)});
+ const stores=[...new Set(offers.map(o=>o.store))];
+ const tot=chosen.reduce((a,o)=>a+o.price_eur,0),sav=chosen.reduce((a,o)=>a+((o.old_price_eur||o.price_eur)-o.price_eur),0);
+ const per=stores.map(s=>[s,chosen.filter(o=>o.store===s).length]);
+ const single=stores.map(s=>{let n=0,c=0;favs.forEach(f=>{const m=match(f).filter(o=>o.store===s).sort(rank);if(m.length){n++;c+=m[0].price_eur}});return [s,n,c]}).sort((a,b)=>b[1]-a[1]||a[2]-b[2]);
+ $('summary').innerHTML='<div class="sum"><div><span class="mut">Намерени продукти</span><b>'+chosen.length+' / '+favs.length+'</b></div><div><span class="mut">Кошница (1 бр. от най-добрата оферта)</span><b>'+eur(tot)+'</b></div><div><span class="mut">Спестяване спрямо редовна цена</span><b class="best">'+eur(sav)+'</b></div><div><span class="mut">Най-добро разпределение</span><b style="font-size:15px">'+per.filter(p=>p[1]).map(p=>p[0]+': '+p[1]+' пр.').join(' · ')+'</b></div></div><p class="mut" style="margin:10px 0 0">Само един магазин: '+single.map(x=>'<b>'+x[0]+'</b> – '+x[1]+' от '+favs.length+' продукта за '+eur(x[2])).join(' · ')+'</p>';
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fillSelects(){
+ const cats=[...new Set(offers.map(o=>o.category))].sort();$('cat').innerHTML='<option value="">Всички категории</option>'+cats.map(c=>'<option>'+esc(c)+'</option>').join('');
+ const st=[...new Set(offers.map(o=>o.store))];$('store').innerHTML='<option value="">Всички магазини</option>'+st.map(c=>'<option>'+esc(c)+'</option>').join('');
+}
+function renderAll(){
+ const q=$('q').value.trim(),c=$('cat').value,s=$('store').value,so=$('sort').value;
+ let m=q?match(q):avail();if(c)m=m.filter(o=>o.category===c);if(s)m=m.filter(o=>o.store===s);
+ m.sort(so==='disc'?(a,b)=>discNum(b)-discNum(a):so==='price'?(a,b)=>a.price_eur-b.price_eur:rank);
+ $('cnt').textContent=m.length+' оферти';
+ $('tb').innerHTML=m.slice(0,300).map(o=>'<tr><td><span class="st '+o.store+'">'+o.store+'</span></td><td>'+esc(o.name)+badges(o)+'</td><td class="mut">'+esc(o.category)+'</td><td class="num"><b>'+eur(o.price_eur)+'</b> <span class="disc">'+(o.discount||'')+'</span>'+(o.old_price_eur?'<div class="old">'+eur(o.old_price_eur)+'</div>':'')+'</td><td class="num">'+(o.unit_price!=null?o.unit_price.toFixed(2)+' '+o.unit_price_label:'–')+'</td><td class="mut">'+fmtDate(o.valid_from)+'–'+fmtDate(o.valid_to)+'</td><td><button class="add" type="button" data-n="'+esc(o.name.split(' ').slice(0,3).join(' '))+'" title="Добави в списъка">★</button></td></tr>').join('');
+}
+function renderData(){
+ if(UPDATED)$('dsum').dataset.u=UPDATED;
+ const g={};offers.forEach(o=>{const k=o.store+' '+o.valid_from+' – '+o.valid_to;g[k]=(g[k]||0)+1});
+ $('dsum').innerHTML='<ul>'+Object.entries(g).map(([k,v])=>'<li>'+esc(k)+': <b>'+v+'</b> оферти</li>').join('')+'</ul>';
+ const st=[...new Set(offers.map(o=>o.store))];$('meta').textContent=(UPDATED?'Обновено: '+UPDATED+' · ':'')+'Заредени: '+st.join(', ')+' · '+offers.length+' оферти · '+['Kaufland','Lidl','Fantastico'].filter(s=>!st.includes(s)).map(s=>s+' – очаква данни').join(', ');
+}
+function all(){fillSelects();renderFav();renderAll();renderData()}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['fav','all','data'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t))}));
+function addFav(v){v=(v||'').trim();if(v&&!favs.some(f=>norm(f)===norm(v))){favs.push(v);save();renderFav()}}
+$('favAdd').addEventListener('click',()=>{addFav($('favIn').value);$('favIn').value=''});
+$('favIn').addEventListener('keydown',e=>{if(e.key==='Enter'){addFav(e.target.value);e.target.value=''}});
+$('favList').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!=null){favs.splice(+i,1);save();renderFav()}});
+$('tb').addEventListener('click',e=>{const n=e.target.dataset.n;if(n){addFav(n);e.target.textContent='✓'}});
+['cK','cL'].forEach(id=>$(id).addEventListener('change',()=>{renderFav();renderAll()}));
+['q','cat','store','sort'].forEach(id=>$(id).addEventListener('input',renderAll));
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw 0;const s=new Set(d.map(o=>o.store));offers=offers.filter(o=>!s.has(o.store)).concat(d);all();alert('Заредени '+d.length+' оферти')}catch(_){alert('Невалиден JSON файл')}});
+async function load(){
+ try{const r=await fetch('data/offers.json',{cache:'no-cache'});const d=await r.json();
+  const today=new Date().toISOString().slice(0,10);
+  offers=(d.offers||[]).filter(o=>!o.valid_to||o.valid_to>=today);UPDATED=d.updated||'';
+ }catch(e){$('meta').textContent='Неуспешно зареждане на данните – провери връзката.'}
+ all();
+}
+load();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script></body></html>
